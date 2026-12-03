@@ -1,5 +1,5 @@
 -- Active: 1788519228847@@127.0.0.1@3306@smartcoffee_index_franz
-CREATE DATABASE smartcoffee_index_franz;
+CREATE DATABASE if not EXISTS smartcoffee_index_franz;
 
 
 -- TABELA ERRADA 1
