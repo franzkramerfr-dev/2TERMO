@@ -207,23 +207,37 @@ VALUES
 
 
 
+select * from setor where id_setor = 1;
 
 UPDATE setor
 SET taxa_rendimento = 20
 WHERE id_setor = 1;
+select * from setor where id_setor = 1;
+
+
+select * from fornecedor where id_fornecedor = 1;
+
 
 UPDATE fornecedor
 SET nome_fornecedor = 'Justin Bieber'
 WHERE id_fornecedor = 1;
 
+select * from fornecedor where id_fornecedor = 1;
+
+select * from maquina where id_maquina  = 3;
 UPDATE maquina
 SET status_maquina = 'OPERANDO'
 WHERE id_maquina = 3;
+select * from maquina where id_maquina  = 3;
+
+
+select * from servico where id_servico = 1;
 
 UPDATE servico
 SET status_servico = 'FECHADO'
 WHERE id_servico = 1;
 
+select * from servico where id_servico = 1
 
 
 DELETE FROM servico
@@ -296,7 +310,7 @@ FROM setor AS SE
 GROUP BY
     SE.id_setor,
     SE.funcao_setor
-ORDER BY QTDE_MAQUINAS DESC;
+ORDER BY QTDE_MAQUINAS DESC; 
 
 
 
