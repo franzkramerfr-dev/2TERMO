@@ -1,18 +1,9 @@
 
--- =========================================================
--- BANCO DE DADOS: DEVSENTERPRISES - MANUTENÇÃO INDUSTRIAL
--- =========================================================
-
-CREATE DATABASE IF NOT EXISTS `Devsenterprises_Manutenção_Industrial`;
-
-USE `Devsenterprises_Manutenção_Industrial`;
 
 
--- =========================================================
--- 1. DDL - CRIAÇÃO DAS TABELAS
--- =========================================================
+CREATE DATABASE IF NOT EXISTS Devsenterprises_Manutenção_Industrial;
 
--- TABELA SETOR
+USE Devsenterprises_Manutenção_Industrial;
 
 CREATE TABLE setor (
     id_setor INT AUTO_INCREMENT PRIMARY KEY,
@@ -25,7 +16,6 @@ CREATE TABLE setor (
 );
 
 
--- TABELA FORNECEDOR
 
 CREATE TABLE fornecedor (
     id_fornecedor INT AUTO_INCREMENT PRIMARY KEY,
@@ -37,7 +27,6 @@ CREATE TABLE fornecedor (
 );
 
 
--- TABELA MAQUINA
 
 CREATE TABLE maquina (
     id_maquina INT AUTO_INCREMENT PRIMARY KEY,
@@ -56,7 +45,7 @@ CREATE TABLE maquina (
 );
 
 
--- TABELA TECNICO
+
 
 CREATE TABLE tecnico (
     id_tecnico INT AUTO_INCREMENT PRIMARY KEY,
@@ -71,7 +60,7 @@ CREATE TABLE tecnico (
 );
 
 
--- TABELA REQUISITANTE
+
 
 CREATE TABLE requisitante (
     id_requisitante INT AUTO_INCREMENT PRIMARY KEY,
@@ -86,7 +75,7 @@ CREATE TABLE requisitante (
 );
 
 
--- TABELA SERVICO
+
 
 CREATE TABLE servico (
     id_servico INT AUTO_INCREMENT PRIMARY KEY,
@@ -110,13 +99,11 @@ CREATE TABLE servico (
 );
 
 
--- =========================================================
--- 2. DML - INSERT INTO
--- INSERÇÃO DE 10 REGISTROS EM CADA TABELA
--- =========================================================
 
 
--- INSERTS SETOR
+
+
+
 
 INSERT INTO setor
 (taxa_rendimento, capacidade_setor, mural_aviso, funcao_setor, turno)
@@ -133,7 +120,7 @@ VALUES
 (94, 28, 'Supervisão geral', 'Supervisão', 'INTEGRAL');
 
 
--- INSERTS FORNECEDOR
+
 
 INSERT INTO fornecedor
 (cnpj, cpf_fornecedor, email_fornecedor, nome_fornecedor, cidade_fornecedor)
@@ -150,7 +137,7 @@ VALUES
 ('01234567000110', '01234567890', 'vendas@equipmax.com', 'EquipMax', 'Sorocaba');
 
 
--- INSERTS MAQUINA
+
 
 INSERT INTO maquina
 (nome_maquina, numero_maquina, ultima_manutencao, status_maquina, horas_uso, id_setor, id_fornecedor)
@@ -167,7 +154,6 @@ VALUES
 ('Gerador Elétrico', 1010, '2026-03-08', 'OPERANDO', 1100, 7, 10);
 
 
--- INSERTS TECNICO
 
 INSERT INTO tecnico
 (nome_tecnico, telefone_tecnico, email_tecnico, funcao_tecnico, cpf_tecnico, id_setor)
@@ -184,7 +170,7 @@ VALUES
 ('Ricardo Alves', '11987654330', 'ricardo@empresa.com', 'Supervisor Técnico', '00000000000', 10);
 
 
--- INSERTS REQUISITANTE
+
 
 INSERT INTO requisitante
 (nome_requisitante, email_requisitante, telefone, cpf, funcao_requisitante, id_setor)
@@ -201,7 +187,7 @@ VALUES
 ('Thiago Moreira', 'thiago@empresa.com', '11990000010', '01010101010', 'Coordenador', 10);
 
 
--- INSERTS SERVICO
+
 
 INSERT INTO servico
 (status_servico, prioridade_servico, possui_risco, descricao_serivco, data_servico,
@@ -219,9 +205,8 @@ VALUES
 ('ABERTO', 'ALTA', TRUE, 'Reparo no centro de usinagem', '2026-05-10 09:30:00', 8, 8, 3, 7);
 
 
--- =========================================================
--- 3. UPDATE - ATUALIZAÇÃO DE DADOS
--- =========================================================
+
+
 
 UPDATE setor
 SET taxa_rendimento = 20
@@ -240,20 +225,12 @@ SET status_servico = 'FECHADO'
 WHERE id_servico = 1;
 
 
--- =========================================================
--- 4. DELETE - EXCLUSÃO DE DADOS
--- =========================================================
 
 DELETE FROM servico
 WHERE id_servico = 10;
 
 
--- =========================================================
--- 5. DQL - CONSULTAS
--- =========================================================
-
--- CONSULTA 1:
--- Máquinas cadastradas, seus setores e fornecedores.
+as cadastradas, seus setores e fornecedores.
 
 SELECT
     M.nome_maquina AS MAQUINA,
@@ -266,9 +243,6 @@ FROM maquina AS M
     INNER JOIN fornecedor AS F ON M.id_fornecedor = F.id_fornecedor
 ORDER BY M.nome_maquina;
 
-
--- CONSULTA 2:
--- Serviços, status, prioridades, técnicos e máquinas envolvidas.
 
 SELECT
     S.id_servico,
@@ -290,8 +264,6 @@ WHERE
 ORDER BY S.data_servico;
 
 
--- CONSULTA 3:
--- Quantidade de serviços por status.
 
 SELECT
     status_servico,
@@ -301,12 +273,6 @@ GROUP BY status_servico
 ORDER BY quantidade_servicos DESC;
 
 
--- =========================================================
--- 6. PARTE E - DESAFIO GERENCIAL
--- =========================================================
-
--- 21. Informe quantos serviços FINALIZADOS cada requisitante
--- realizou e ordene do maior número para o menor.
 
 SELECT
     R.nome_requisitante AS REQUISITANTE,
@@ -321,7 +287,7 @@ GROUP BY
 ORDER BY QTDE_SERVICOS DESC;
 
 
--- 22. Mostre a quantidade de máquinas cadastradas em cada setor.
+
 
 SELECT
     SE.funcao_setor AS SETOR,
@@ -334,9 +300,6 @@ GROUP BY
 ORDER BY QTDE_MAQUINAS DESC;
 
 
--- =========================================================
--- 7. TCL - TRANSAÇÃO COM COMMIT
--- =========================================================
 
 START TRANSACTION;
 
@@ -347,21 +310,17 @@ VALUES
 ('ABERTO', 'MEDIA', TRUE, 'Manutenção preventiva da máquina A',
  1, 1, 1, 1);
 
--- Verificar o serviço cadastrado.
+
 
 SELECT *
 FROM servico
 ORDER BY id_servico DESC
 LIMIT 1;
 
--- Confirmar a transação.
+
 
 COMMIT;
 
-
--- =========================================================
--- 8. TCL - TESTE COM ROLLBACK
--- =========================================================
 
 START TRANSACTION;
 
@@ -372,20 +331,18 @@ VALUES
 ('ABERTO', 'BAIXA', FALSE, 'TESTE DE CANCELAMENTO',
  1, 1, 1, 1);
 
--- Cancelar a operação.
+
 
 ROLLBACK;
 
--- Verificar se o registro de teste não foi salvo.
+
 
 SELECT *
 FROM servico
 WHERE descricao_serivco = 'TESTE DE CANCELAMENTO';
 
 
--- =========================================================
--- 9. INDEX - CRIAÇÃO DE ÍNDICE
--- =========================================================
+
 
 CREATE INDEX idx_servico_consulta
 ON servico (
@@ -395,14 +352,12 @@ ON servico (
     id_maquina
 );
 
--- Visualizar os índices da tabela.
+
 
 SHOW INDEX FROM servico;
 
 
--- =========================================================
--- 10. EXPLAIN - ANÁLISE DE CONSULTA
--- =========================================================
+
 
 EXPLAIN
 SELECT
@@ -419,9 +374,7 @@ WHERE
     S.status_servico = 'ABERTO';
 
 
--- =========================================================
--- 11. VISUALIZAÇÃO FINAL DAS TABELAS
--- =========================================================
+
 
 SELECT * FROM setor;
 
