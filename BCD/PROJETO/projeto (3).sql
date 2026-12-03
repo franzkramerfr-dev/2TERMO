@@ -1,104 +1,106 @@
 -- Active: 1788519228847@@127.0.0.1@3306@devsenterprises_manutenção_industrial
 
+CREATE DATABASE Devsenterprises_Manutenção_Industrial;
 
-CREATE DATABASE IF NOT EXISTS Devsenterprises_Manutenção_Industrial;
+-- DROP DATABASE Devsenterprises_Manutenção_Industrial;
 
 USE Devsenterprises_Manutenção_Industrial;
 
-CREATE TABLE setor (
-    id_setor INT AUTO_INCREMENT PRIMARY KEY,
+
+-- criando tabelas
+
+
+CREATE TABLE if NOT EXISTS setor(
+    id_setor INT AUTO_INCREMENT,
     taxa_rendimento INT,
+    mural_aviso VARCHAR (120),
+    funcao_setor VARCHAR(120),
+    turno VARCHAR(20) DEFAULT 'DIURNO' CHECK (turno in ('NOTURNO', 'INTEGRAL', 'DIURNO')),
     capacidade_setor INT NOT NULL,
-    mural_aviso VARCHAR(120),
-    funcao_setor VARCHAR(120) NOT NULL,
-    turno VARCHAR(20) NOT NULL DEFAULT 'DIURNO',
-    CHECK (turno IN ('NOTURNO', 'INTEGRAL', 'DIURNO'))
+
+    CONSTRAINT pk_setor PRIMARY KEY (id_setor)
 );
 
-
-
-CREATE TABLE fornecedor (
-    id_fornecedor INT AUTO_INCREMENT PRIMARY KEY,
-    cnpj VARCHAR(14) NOT NULL UNIQUE,
-    cpf_fornecedor VARCHAR(14) NOT NULL UNIQUE,
+CREATE TABLE if NOT EXISTS fornecedor(
+    id_fornecedor INT AUTO_INCREMENT,
+    cidade_fornecedor VARCHAR(30),
     email_fornecedor VARCHAR(120),
+    cpf_fornecedor VARCHAR(14) NOT NULL UNIQUE,
     nome_fornecedor VARCHAR(60) NOT NULL,
-    cidade_fornecedor VARCHAR(30)
+    cnpj VARCHAR(50) NOT NULL UNIQUE,
+
+    CONSTRAINT pk_fornecedor PRIMARY KEY (id_fornecedor)
 );
 
 
-
-CREATE TABLE maquina (
-    id_maquina INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE if NOT EXISTS maquina(
+    id_maquina INT AUTO_INCREMENT,
     nome_maquina VARCHAR(60) NOT NULL,
-    numero_maquina INT NOT NULL UNIQUE,
+    numero_maquina INT UNIQUE NOT NULL,
     ultima_manutencao DATE,
-    status_maquina VARCHAR(50) NOT NULL DEFAULT 'OPERANDO',
+    status_maquina VARCHAR(20) DEFAULT 'OPERANDO' CHECK(status_maquina in('OPERANDO', 'EM MANUTENCAO', 'PARADA')),
     horas_uso INT,
+
     id_setor INT NOT NULL,
     id_fornecedor INT NOT NULL,
 
-    CHECK (status_maquina IN ('OPERANDO', 'EM MANUTENCAO', 'PARADA')),
-
-    FOREIGN KEY (id_setor) REFERENCES setor(id_setor),
-    FOREIGN KEY (id_fornecedor) REFERENCES fornecedor(id_fornecedor)
+    CONSTRAINT pk_maquina PRIMARY KEY (id_maquina),
+    CONSTRAINT fk_setor_maquina FOREIGN KEY (id_setor) REFERENCES setor (id_setor),
+    CONSTRAINT fk_fornecedor_maquina FOREIGN KEY (id_fornecedor) REFERENCES fornecedor (id_fornecedor),
+    CONSTRAINT uq_numero_maquina UNIQUE (numero_maquina)
 );
 
-
-
-
-CREATE TABLE tecnico (
-    id_tecnico INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE if NOT EXISTS tecnico(
+    id_tecnico INT AUTO_INCREMENT,
     nome_tecnico VARCHAR(60) NOT NULL,
     telefone_tecnico VARCHAR(20) NOT NULL,
+    funcao_tecnico VARCHAR(50) NOT NULL,
     email_tecnico VARCHAR(120) UNIQUE,
-    funcao_tecnico VARCHAR(70) NOT NULL,
-    cpf_tecnico VARCHAR(14) NOT NULL UNIQUE,
+    cpf_tecnico VARCHAR(14) UNIQUE NOT NULL,
+
     id_setor INT NOT NULL,
 
-    FOREIGN KEY (id_setor) REFERENCES setor(id_setor)
+    CONSTRAINT pk_tecnico PRIMARY KEY (id_tecnico),
+    CONSTRAINT fk_setor_tecnico FOREIGN KEY (id_setor) REFERENCES setor (id_setor),
+    CONSTRAINT uq_email_tecnico UNIQUE (email_tecnico),
+    CONSTRAINT uq_cpf_tecnico UNIQUE (cpf_tecnico)
 );
 
-
-
-
-CREATE TABLE requisitante (
-    id_requisitante INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE if NOT EXISTS requisitante(
+    id_requisitante INT AUTO_INCREMENT,
     nome_requisitante VARCHAR(60) NOT NULL,
-    email_requisitante VARCHAR(120) UNIQUE,
+    email_requisitante VARCHAR(100) UNIQUE,
     telefone VARCHAR(20) NOT NULL,
     cpf VARCHAR(14) NOT NULL UNIQUE,
-    funcao_requisitante VARCHAR(70) NOT NULL,
+    funcao_requisitante VARCHAR(50) NOT NULL,
+
     id_setor INT NOT NULL,
 
-    FOREIGN KEY (id_setor) REFERENCES setor(id_setor)
+    CONSTRAINT pk_requisitante PRIMARY KEY (id_requisitante),
+    CONSTRAINT fk_setor_requisitante FOREIGN KEY (id_setor) REFERENCES setor (id_setor),
+    CONSTRAINT uq_email_requisitante UNIQUE (email_requisitante),
+    CONSTRAINT uq_cpf_requisitante UNIQUE (cpf)
 );
 
-
-
-
-CREATE TABLE servico (
-    id_servico INT AUTO_INCREMENT PRIMARY KEY,
-    status_servico VARCHAR(20) NOT NULL DEFAULT 'ABERTO',
-    prioridade_servico VARCHAR(20) NOT NULL DEFAULT 'BAIXA',
-    possui_risco BOOLEAN NOT NULL DEFAULT TRUE,
-    descricao_serivco VARCHAR(255) NOT NULL,
+CREATE TABLE if NOT EXISTS servico(
+    id_servico INT AUTO_INCREMENT,
+    status_servico VARCHAR(30) DEFAULT 'ABERTO' CHECK(status_servico in ('ABERTO', 'FECHADO', 'ATRASADO')),
+    prioridade_servico VARCHAR(30) DEFAULT 'BAIXA' CHECK(prioridade_servico in ('BAIXA', 'MEDIA', 'ALTA')),
+    possui_risco BOOLEAN DEFAULT TRUE,
+    descricao_serivco VARCHAR(100) NOT NULL,
     data_servico DATETIME DEFAULT CURRENT_TIMESTAMP,
+
     id_setor INT NOT NULL,
     id_requisitante INT NOT NULL,
     id_tecnico INT NOT NULL,
     id_maquina INT NOT NULL,
 
-    CHECK (status_servico IN ('ABERTO', 'FECHADO', 'ATRASADO')),
-    CHECK (prioridade_servico IN ('BAIXA', 'MEDIA', 'ALTA')),
-
-    FOREIGN KEY (id_setor) REFERENCES setor(id_setor),
-    FOREIGN KEY (id_requisitante) REFERENCES requisitante(id_requisitante),
-    FOREIGN KEY (id_tecnico) REFERENCES tecnico(id_tecnico),
-    FOREIGN KEY (id_maquina) REFERENCES maquina(id_maquina)
+    CONSTRAINT pk_servico PRIMARY KEY (id_servico),
+    CONSTRAINT fk_setor_servico FOREIGN KEY (id_setor) REFERENCES setor (id_setor),
+    CONSTRAINT fk_requisitante_servico FOREIGN KEY (id_requisitante) REFERENCES requisitante (id_requisitante),
+    CONSTRAINT fk_tecnico_servico FOREIGN KEY (id_tecnico) REFERENCES tecnico (id_tecnico),
+    CONSTRAINT fk_maquina_servico FOREIGN KEY (id_maquina) REFERENCES maquina (id_maquina)
 );
-
-
 
 
 
@@ -226,7 +228,7 @@ select * from fornecedor where id_fornecedor = 1;
 
 select * from maquina where id_maquina  = 3;
 UPDATE maquina
-SET status_maquina = 'OPERANDO'
+SET status_maquina = 'PARADA'
 WHERE id_maquina = 3;
 select * from maquina where id_maquina  = 3;
 
@@ -243,8 +245,9 @@ select * from servico where id_servico = 1
 DELETE FROM servico
 WHERE id_servico = 10;
 
+SELECT * FROM servico;
 
-
+-- Pergunta 1 - Quais máquinas estão cadastradas, a qual setor pertencem e quem são seus fornecedores? 
 SELECT
     M.nome_maquina AS MAQUINA,
     M.numero_maquina AS NUMERO,
@@ -256,7 +259,7 @@ FROM maquina AS M
     INNER JOIN fornecedor AS F ON M.id_fornecedor = F.id_fornecedor
 ORDER BY M.nome_maquina;
 
-
+-- Pergunta 2 - Quais serviços foram solicitados, quais são seus status e prioridades, quem são os técnicos responsáveis e quais máquinas estão envolvidas? 
 SELECT
     S.id_servico,
     S.descricao_serivco,
@@ -277,7 +280,7 @@ WHERE
 ORDER BY S.data_servico;
 
 
-
+-- Pergunta 3 - Quantos serviços estão abertos, fechados ou atrasados na empresa?  
 SELECT
     status_servico,
     COUNT(*) AS quantidade_servicos
@@ -400,3 +403,6 @@ SELECT * FROM tecnico;
 SELECT * FROM requisitante;
 
 SELECT * FROM servico;
+
+DELETE FROM tecnico
+WHERE id_tecnico = 1;
