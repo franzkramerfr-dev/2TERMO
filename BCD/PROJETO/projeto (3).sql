@@ -1,194 +1,436 @@
--- Active: 1788519228847@@127.0.0.1@3306@devsenterprises_manutenção_industrial
--- criando banco de dados
-CREATE DATABASE IF NOT EXISTS Devsenterprises_Manutenção_Industrial;
-DROP DATABASE Devsenterprises_Manutenção_Industrial;
 
--- criando tabelas
+-- =========================================================
+-- BANCO DE DADOS: DEVSENTERPRISES - MANUTENÇÃO INDUSTRIAL
+-- =========================================================
 
--- tabela setor
-CREATE TABLE if NOT EXISTS setor(
-    id_setor INT AUTO_INCREMENT,
+CREATE DATABASE IF NOT EXISTS `Devsenterprises_Manutenção_Industrial`;
+
+USE `Devsenterprises_Manutenção_Industrial`;
+
+
+-- =========================================================
+-- 1. DDL - CRIAÇÃO DAS TABELAS
+-- =========================================================
+
+-- TABELA SETOR
+
+CREATE TABLE setor (
+    id_setor INT AUTO_INCREMENT PRIMARY KEY,
     taxa_rendimento INT,
-    mural_aviso VARCHAR (120),
-    funcao_setor VARCHAR(120),
-    turno VARCHAR(20) DEFAULT 'DIURNO' CHECK (turno in ('NOTURNO', 'INTEGRAL', 'DIURNO')),
     capacidade_setor INT NOT NULL,
-
-    CONSTRAINT pk_setor PRIMARY KEY (id_setor)
+    mural_aviso VARCHAR(120),
+    funcao_setor VARCHAR(120) NOT NULL,
+    turno VARCHAR(20) NOT NULL DEFAULT 'DIURNO',
+    CHECK (turno IN ('NOTURNO', 'INTEGRAL', 'DIURNO'))
 );
 
-CREATE TABLE if NOT EXISTS fornecedor(
-    id_fornecedor INT AUTO_INCREMENT,
-    cidade_fornecedor VARCHAR(30),
-    email_fornecedor VARCHAR(120),
-    cpf_fornecedor VARCHAR(14) NOT NULL UNIQUE,
-    nome_fornecedor VARCHAR(60) NOT NULL,
+
+-- TABELA FORNECEDOR
+
+CREATE TABLE fornecedor (
+    id_fornecedor INT AUTO_INCREMENT PRIMARY KEY,
     cnpj VARCHAR(14) NOT NULL UNIQUE,
-
-    CONSTRAINT pk_fornecedor PRIMARY KEY (id_fornecedor)
+    cpf_fornecedor VARCHAR(14) NOT NULL UNIQUE,
+    email_fornecedor VARCHAR(120),
+    nome_fornecedor VARCHAR(60) NOT NULL,
+    cidade_fornecedor VARCHAR(30)
 );
 
--- tabela maquina
-CREATE TABLE if NOT EXISTS maquina(
-    id_maquina INT AUTO_INCREMENT,
-    nome_maquina VARCHAR(60) NOT NULL,
-    numero_maquina INT UNIQUE NOT NULL,
-    ultima_manutencao DATE,
-    status_maquina VARCHAR(20) DEFAULT 'OPERANDO' CHECK(status_maquina in('OPERANDO', 'EM MANUTENCAO', 'PARADA')),
-    horas_uso INT,
 
+-- TABELA MAQUINA
+
+CREATE TABLE maquina (
+    id_maquina INT AUTO_INCREMENT PRIMARY KEY,
+    nome_maquina VARCHAR(60) NOT NULL,
+    numero_maquina INT NOT NULL UNIQUE,
+    ultima_manutencao DATE,
+    status_maquina VARCHAR(50) NOT NULL DEFAULT 'OPERANDO',
+    horas_uso INT,
     id_setor INT NOT NULL,
     id_fornecedor INT NOT NULL,
 
-    CONSTRAINT pk_maquina PRIMARY KEY (id_maquina),
-    CONSTRAINT fk_setor_maquina FOREIGN KEY (id_setor) REFERENCES setor (id_setor),
-    CONSTRAINT fk_fornecedor_maquina FOREIGN KEY (id_fornecedor) REFERENCES fornecedor (id_fornecedor),
-    CONSTRAINT uq_numero_maquina UNIQUE (numero_maquina)
+    CHECK (status_maquina IN ('OPERANDO', 'EM MANUTENCAO', 'PARADA')),
+
+    FOREIGN KEY (id_setor) REFERENCES setor(id_setor),
+    FOREIGN KEY (id_fornecedor) REFERENCES fornecedor(id_fornecedor)
 );
 
-CREATE TABLE if NOT EXISTS tecnico(
-    id_tecnico INT AUTO_INCREMENT,
+
+-- TABELA TECNICO
+
+CREATE TABLE tecnico (
+    id_tecnico INT AUTO_INCREMENT PRIMARY KEY,
     nome_tecnico VARCHAR(60) NOT NULL,
     telefone_tecnico VARCHAR(20) NOT NULL,
-    funcao_tecnico VARCHAR(50) NOT NULL,
     email_tecnico VARCHAR(120) UNIQUE,
-    cpf_tecnico VARCHAR(14) UNIQUE NOT NULL,
-
+    funcao_tecnico VARCHAR(70) NOT NULL,
+    cpf_tecnico VARCHAR(14) NOT NULL UNIQUE,
     id_setor INT NOT NULL,
 
-    CONSTRAINT pk_tecnico PRIMARY KEY (id_tecnico),
-    CONSTRAINT fk_setor_tecnico FOREIGN KEY (id_setor) REFERENCES setor (id_setor),
-    CONSTRAINT uq_email_tecnico UNIQUE (email_tecnico),
-    CONSTRAINT uq_cpf_tecnico UNIQUE (cpf_tecnico)
+    FOREIGN KEY (id_setor) REFERENCES setor(id_setor)
 );
 
-CREATE TABLE if NOT EXISTS requisitante(
-    id_requisitante INT AUTO_INCREMENT,
+
+-- TABELA REQUISITANTE
+
+CREATE TABLE requisitante (
+    id_requisitante INT AUTO_INCREMENT PRIMARY KEY,
     nome_requisitante VARCHAR(60) NOT NULL,
-    email_requisitante VARCHAR(100) UNIQUE,
+    email_requisitante VARCHAR(120) UNIQUE,
     telefone VARCHAR(20) NOT NULL,
     cpf VARCHAR(14) NOT NULL UNIQUE,
-    funcao_requisitante VARCHAR(50) NOT NULL,
-
+    funcao_requisitante VARCHAR(70) NOT NULL,
     id_setor INT NOT NULL,
 
-    CONSTRAINT pk_requisitante PRIMARY KEY (id_requisitante),
-    CONSTRAINT fk_setor_requisitante FOREIGN KEY (id_setor) REFERENCES setor (id_setor),
-    CONSTRAINT uq_email_requisitante UNIQUE (email_requisitante),
-    CONSTRAINT uq_cpf_requisitante UNIQUE (cpf)
+    FOREIGN KEY (id_setor) REFERENCES setor(id_setor)
 );
 
-CREATE TABLE if NOT EXISTS servico(
-    id_servico INT AUTO_INCREMENT,
-    status_servico VARCHAR(30) DEFAULT 'ABERTO' CHECK(status_servico in ('ABERTO', 'FECHADO', 'ATRASADO')),
-    prioridade_servico VARCHAR(30) DEFAULT 'BAIXA' CHECK(prioridade_servico in ('BAIXA', 'MEDIA', 'ALTA')),
-    possui_risco BOOLEAN DEFAULT TRUE,
-    descricao_serivco VARCHAR(100) NOT NULL,
-    data_servico DATETIME DEFAULT CURRENT_TIMESTAMP,
 
+-- TABELA SERVICO
+
+CREATE TABLE servico (
+    id_servico INT AUTO_INCREMENT PRIMARY KEY,
+    status_servico VARCHAR(20) NOT NULL DEFAULT 'ABERTO',
+    prioridade_servico VARCHAR(20) NOT NULL DEFAULT 'BAIXA',
+    possui_risco BOOLEAN NOT NULL DEFAULT TRUE,
+    descricao_serivco VARCHAR(255) NOT NULL,
+    data_servico DATETIME DEFAULT CURRENT_TIMESTAMP,
     id_setor INT NOT NULL,
     id_requisitante INT NOT NULL,
     id_tecnico INT NOT NULL,
     id_maquina INT NOT NULL,
 
-    CONSTRAINT pk_servico PRIMARY KEY (id_servico),
-    CONSTRAINT fk_setor_servico FOREIGN KEY (id_setor) REFERENCES setor (id_setor),
-    CONSTRAINT fk_requisitante_servico FOREIGN KEY (id_requisitante) REFERENCES requisitante (id_requisitante),
-    CONSTRAINT fk_tecnico_servico FOREIGN KEY (id_tecnico) REFERENCES tecnico (id_tecnico),
-    CONSTRAINT fk_maquina_servico FOREIGN KEY (id_maquina) REFERENCES maquina (id_maquina)
+    CHECK (status_servico IN ('ABERTO', 'FECHADO', 'ATRASADO')),
+    CHECK (prioridade_servico IN ('BAIXA', 'MEDIA', 'ALTA')),
+
+    FOREIGN KEY (id_setor) REFERENCES setor(id_setor),
+    FOREIGN KEY (id_requisitante) REFERENCES requisitante(id_requisitante),
+    FOREIGN KEY (id_tecnico) REFERENCES tecnico(id_tecnico),
+    FOREIGN KEY (id_maquina) REFERENCES maquina(id_maquina)
 );
 
-INSERT INTO setor (taxa_rendimento, mural_aviso, funcao_setor, turno, capacidade_setor) VALUES
-(80, 'Aviso de segurança', 'Manutenção', 'DIURNO', 10),
-(90, 'Aviso de qualidade', 'Produção', 'NOTURNO', 15),
-(85, 'Aviso de limpeza', 'Logística', 'INTEGRAL', 12),
-(75, 'Aviso de segurança', 'Manutenção', 'DIURNO', 8),
-(95, 'Aviso de qualidade', 'Produção', 'NOTURNO', 20),
-(70, 'Aviso de limpeza', 'Logística', 'INTEGRAL', 10),
-(88, 'Aviso de segurança', 'Manutenção', 'DIURNO', 12),
-(92, 'Aviso de qualidade', 'Produção', 'NOTURNO', 18),
-(78, 'Aviso de limpeza', 'Logística', 'INTEGRAL', 14),
-(85, 'Aviso de segurança', 'Manutenção', 'DIURNO', 9);
+
+-- =========================================================
+-- 2. DML - INSERT INTO
+-- INSERÇÃO DE 10 REGISTROS EM CADA TABELA
+-- =========================================================
+
+
+-- INSERTS SETOR
+
+INSERT INTO setor
+(taxa_rendimento, capacidade_setor, mural_aviso, funcao_setor, turno)
+VALUES
+(90, 30, 'Verificar equipamentos', 'Produção', 'DIURNO'),
+(85, 20, 'Manutenção preventiva', 'Manutenção', 'INTEGRAL'),
+(95, 40, 'Controle de qualidade', 'Qualidade', 'DIURNO'),
+(80, 25, 'Controle de estoque', 'Almoxarifado', 'NOTURNO'),
+(88, 15, 'Inspeção de segurança', 'Segurança', 'DIURNO'),
+(92, 35, 'Controle de processos', 'Operações', 'INTEGRAL'),
+(87, 20, 'Revisão elétrica', 'Elétrica', 'DIURNO'),
+(91, 18, 'Revisão mecânica', 'Mecânica', 'NOTURNO'),
+(89, 22, 'Planejamento industrial', 'Planejamento', 'DIURNO'),
+(94, 28, 'Supervisão geral', 'Supervisão', 'INTEGRAL');
+
+
+-- INSERTS FORNECEDOR
+
+INSERT INTO fornecedor
+(cnpj, cpf_fornecedor, email_fornecedor, nome_fornecedor, cidade_fornecedor)
+VALUES
+('12345678000101', '12345678901', 'contato@metalforte.com', 'Metal Forte', 'São Paulo'),
+('23456789000102', '23456789012', 'vendas@maqtec.com', 'MaqTec', 'Campinas'),
+('34567890000103', '34567890123', 'contato@industrialbr.com', 'Industrial BR', 'Santos'),
+('45678901000104', '45678901234', 'vendas@tecnopecas.com', 'Tecno Peças', 'Sorocaba'),
+('56789012000105', '56789012345', 'contato@eletromaq.com', 'EletroMaq', 'Jundiaí'),
+('67890123000106', '67890123456', 'vendas@fortemaquinas.com', 'Forte Máquinas', 'São Paulo'),
+('78901234000107', '78901234567', 'contato@usinagempro.com', 'Usinagem Pro', 'Guarulhos'),
+('89012345000108', '89012345678', 'vendas@automatec.com', 'Automatec', 'Campinas'),
+('90123456000109', '90123456789', 'contato@pecasul.com', 'Peçasul', 'Santos'),
+('01234567000110', '01234567890', 'vendas@equipmax.com', 'EquipMax', 'Sorocaba');
+
+
+-- INSERTS MAQUINA
+
+INSERT INTO maquina
+(nome_maquina, numero_maquina, ultima_manutencao, status_maquina, horas_uso, id_setor, id_fornecedor)
+VALUES
+('Torno CNC', 1001, '2026-01-10', 'OPERANDO', 1200, 1, 1),
+('Fresadora Industrial', 1002, '2026-02-15', 'EM MANUTENCAO', 950, 2, 2),
+('Prensa Hidráulica', 1003, '2026-03-20', 'OPERANDO', 1800, 1, 3),
+('Esteira Transportadora', 1004, '2026-01-25', 'PARADA', 2100, 4, 4),
+('Compressor de Ar', 1005, '2026-04-05', 'OPERANDO', 800, 2, 5),
+('Máquina de Solda', 1006, '2026-02-28', 'OPERANDO', 650, 7, 6),
+('Centro de Usinagem', 1007, '2026-03-12', 'EM MANUTENCAO', 1500, 8, 7),
+('Robô Industrial', 1008, '2026-04-18', 'OPERANDO', 2300, 6, 8),
+('Caldeira Industrial', 1009, '2026-01-30', 'PARADA', 3000, 5, 9),
+('Gerador Elétrico', 1010, '2026-03-08', 'OPERANDO', 1100, 7, 10);
+
+
+-- INSERTS TECNICO
+
+INSERT INTO tecnico
+(nome_tecnico, telefone_tecnico, email_tecnico, funcao_tecnico, cpf_tecnico, id_setor)
+VALUES
+('Carlos Almeida', '11987654321', 'carlos@empresa.com', 'Mecânico', '11111111111', 2),
+('Marcos Santos', '11987654322', 'marcos@empresa.com', 'Eletricista', '22222222222', 7),
+('João Oliveira', '11987654323', 'joao@empresa.com', 'Técnico CNC', '33333333333', 8),
+('Pedro Costa', '11987654324', 'pedro@empresa.com', 'Soldador', '44444444444', 1),
+('Lucas Ferreira', '11987654325', 'lucas@empresa.com', 'Mecânico', '55555555555', 2),
+('Rafael Souza', '11987654326', 'rafael@empresa.com', 'Eletricista', '66666666666', 7),
+('André Lima', '11987654327', 'andre@empresa.com', 'Automação', '77777777777', 6),
+('Bruno Martins', '11987654328', 'bruno@empresa.com', 'Operador', '88888888888', 1),
+('Felipe Rocha', '11987654329', 'felipe@empresa.com', 'Técnico Industrial', '99999999999', 8),
+('Ricardo Alves', '11987654330', 'ricardo@empresa.com', 'Supervisor Técnico', '00000000000', 10);
+
+
+-- INSERTS REQUISITANTE
+
+INSERT INTO requisitante
+(nome_requisitante, email_requisitante, telefone, cpf, funcao_requisitante, id_setor)
+VALUES
+('Ana Paula', 'ana@empresa.com', '11990000001', '10101010101', 'Supervisora', 1),
+('Roberto Mendes', 'roberto@empresa.com', '11990000002', '20202020202', 'Operador', 1),
+('Juliana Ribeiro', 'juliana@empresa.com', '11990000003', '30303030303', 'Analista', 3),
+('Eduardo Gomes', 'eduardo@empresa.com', '11990000004', '40404040404', 'Almoxarife', 4),
+('Patrícia Lima', 'patricia@empresa.com', '11990000005', '50505050505', 'Técnica', 2),
+('Fernando Dias', 'fernando@empresa.com', '11990000006', '60606060606', 'Eletricista', 7),
+('Camila Nunes', 'camila@empresa.com', '11990000007', '70707070707', 'Supervisora', 6),
+('Gustavo Freitas', 'gustavo@empresa.com', '11990000008', '80808080808', 'Operador', 8),
+('Letícia Castro', 'leticia@empresa.com', '11990000009', '90909090909', 'Inspetora', 5),
+('Thiago Moreira', 'thiago@empresa.com', '11990000010', '01010101010', 'Coordenador', 10);
+
+
+-- INSERTS SERVICO
+
+INSERT INTO servico
+(status_servico, prioridade_servico, possui_risco, descricao_serivco, data_servico,
+ id_setor, id_requisitante, id_tecnico, id_maquina)
+VALUES
+('ABERTO', 'ALTA', TRUE, 'Falha no sistema hidráulico', '2026-05-01 08:30:00', 1, 1, 1, 3),
+('FECHADO', 'MEDIA', FALSE, 'Troca de componente elétrico', '2026-05-02 09:00:00', 7, 2, 2, 6),
+('ATRASADO', 'ALTA', TRUE, 'Reparo no sistema de transporte', '2026-05-03 10:15:00', 4, 4, 5, 4),
+('FECHADO', 'BAIXA', FALSE, 'Lubrificação preventiva', '2026-05-04 11:00:00', 2, 5, 1, 2),
+('ABERTO', 'MEDIA', TRUE, 'Ajuste no torno CNC', '2026-05-05 13:30:00', 1, 2, 3, 1),
+('FECHADO', 'ALTA', FALSE, 'Revisão do robô industrial', '2026-05-06 14:00:00', 6, 7, 7, 8),
+('ATRASADO', 'MEDIA', TRUE, 'Inspeção da caldeira', '2026-05-07 15:20:00', 5, 9, 9, 9),
+('ABERTO', 'BAIXA', FALSE, 'Verificação do compressor', '2026-05-08 16:00:00', 2, 5, 5, 5),
+('FECHADO', 'MEDIA', FALSE, 'Manutenção do gerador', '2026-05-09 08:45:00', 7, 6, 6, 10),
+('ABERTO', 'ALTA', TRUE, 'Reparo no centro de usinagem', '2026-05-10 09:30:00', 8, 8, 3, 7);
+
+
+-- =========================================================
+-- 3. UPDATE - ATUALIZAÇÃO DE DADOS
+-- =========================================================
 
 UPDATE setor
 SET taxa_rendimento = 20
-WHERE id_setor = 1
-
-SELECT * FROM setor
-
-INSERT INTO fornecedor (cidade_fornecedor, email_fornecedor, cpf_fornecedor, nome_fornecedor, cnpj) VALUES
-('São Paulo', 'davi@fornecedor.com', '123.456.789-00', 'Davi', '12.345.678'),
-('Rio de Janeiro', 'maria@fornecedor.com', '987.654.321-00', 'Maria', '98.765.432'),
-('Belo Horizonte', 'joao@fornecedor.com', '456.789.123-00', 'João', '45.678.912'),
-('Curitiba', 'ana@fornecedor.com', '321.654.987-00', 'Ana', '32.165.498'),
-('Porto Alegre', 'carlos@fornecedor.com', '654.321.987-00', 'Carlos', '65.432.198'),
-('Fortaleza', 'lucia@fornecedor.com', '789.123.456-00', 'Lucia', '78.912.345'),
-('Recife', 'sofia@fornecedor.com', '159.753.258-00', 'Sofia', '15.975.325'),
-('Salvador', 'pedro@fornecedor.com', '357.951.852-00', 'Pedro', '35.795.185'),
-('Brasília', 'mariana@fornecedor.com', '246.810.369-00', 'Mariana', '24.681.036'),
-('Manaus', 'lucas@fornecedor.com', '369.258.147-00', 'Lucas', '36.925.814');
+WHERE id_setor = 1;
 
 UPDATE fornecedor
-SET nome_fornecedor = "Justin Bieber"
-WHERE id_fornecedor = 1 
+SET nome_fornecedor = 'Justin Bieber'
+WHERE id_fornecedor = 1;
+
+UPDATE maquina
+SET status_maquina = 'OPERANDO'
+WHERE id_maquina = 3;
+
+UPDATE servico
+SET status_servico = 'FECHADO'
+WHERE id_servico = 1;
 
 
-SELECT * FROM fornecedor
+-- =========================================================
+-- 4. DELETE - EXCLUSÃO DE DADOS
+-- =========================================================
 
-INSERT INTO maquina (nome_maquina, numero_maquina, ultima_manutencao, status_maquina, horas_uso, id_setor, id_fornecedor) VALUES
-('Máquina A', 1001, '2024-01-15', 'OPERANDO', 1200, 1, 1),
-('Máquina B', 1002, '2024-02-20', 'EM MANUTENCAO', 800, 2, 2),
-('Máquina C', 1003, '2024-03-10', 'PARADA', 1500, 3, 3),
-('Máquina D', 1004, '2024-04-05', 'OPERANDO', 600, 4, 4),
-('Máquina E', 1005, '2024-05-12', 'EM MANUTENCAO', 900, 5, 5),
-('Máquina F', 1006, '2024-06-18', 'PARADA', 1100, 6, 6),
-('Máquina G', 1007, '2024-07-22', 'OPERANDO', 700, 7, 7),
-('Máquina H', 1008, '2024-08-30', 'EM MANUTENCAO', 1300, 8, 8),
-('Máquina I', 1009, '2024-09-14', 'PARADA', 1400, 9, 9),
-('Máquina J', 1010, '2024-10-25', 'OPERANDO', 500, 10, 10);
-
-SELECT * FROM maquina
-
-INSERT INTO tecnico (nome_tecnico, telefone_tecnico, funcao_tecnico, email_tecnico, cpf_tecnico, id_setor) VALUES
-('Carlos Silva', '11987654321', 'Técnico de Manutenção', 'carlos@tecnico.com', '123.456.789-00', 1),
-('Ana Souza', '21987654321', 'Técnica de Produção', 'ana@tecnico.com', '987.654.321-00', 2),
-('João Pereira', '31987654321', 'Técnico de Logística', 'joao@tecnico.com', '456.789.123-00', 3),
-('Mariana Costa', '41987654321', 'Técnica de Manutenção', 'mariana@tecnico.com', '321.654.987-00', 4),
-('Lucas Oliveira', '51987654321', 'Técnico de Produção', 'lucas@tecnico.com', '654.321.987-00', 5),
-('Fernanda Lima', '61987654321', 'Técnica de Logística', 'fernanda@tecnico.com', '789.123.456-00', 6),
-('Rafael Santos', '71987654321', 'Técnico de Manutenção', 'rafael@tecnico.com', '159.753.258-00', 7),
-('Juliana Almeida', '81987654321', 'Técnica de Produção', 'juliana@tecnico.com', '357.951.852-00', 8),
-('Bruno Rodrigues', '91987654321', 'Técnico de Logística', 'bruno@tecnico.com', '246.810.369-00', 9),
-('Patrícia Fernandes', '101987654321', 'Técnica de Manutenção', 'patricia@tecnico.com', '258.147.369-00', 10);
+DELETE FROM servico
+WHERE id_servico = 10;
 
 
-SELECT * FROM tecnico
+-- =========================================================
+-- 5. DQL - CONSULTAS
+-- =========================================================
 
-INSERT INTO requisitante (nome_requisitante, email_requisitante, telefone, cpf, funcao_requisitante, id_setor) VALUES
-('Davi Martins', 'davi@requisitante.com', '11987654321', '123.456.789-00', 'Requisitante', 1),
-('Maria Oliveira', 'maria@requisitante.com', '21987654321', '987.654.321-00', 'Requisitante', 2),
-('Joao Ferreira', 'joao@requisitante.com', '31987654321', '456.789.123-00', 'Requisitante', 3),
-('Ana Costa', 'ana@requisitante.com', '41987654321', '321.654.987-00', 'Requisitante', 4),
-('Carlos Lima', 'carlos@requisitante.com', '51987654321', '654.321.987-00', 'Requisitante', 5),
-('Lucia Santos', 'lucia@requisitante.com', '61987654321', '789.123.456-00', 'Requisitante', 6),
-('Sofia Almeida', 'sofia@requisitante.com', '71987654321', '159.753.258-00', 'Requisitante', 7),
-('Pedro Rodrigues', 'pedro@requisitante.com', '81987654321', '246.810.369-00', 'Requisitante', 8),
-('Mariana Fernandes', 'mariana@requisitante.com', '91987654321', '258.147.369-00', 'Requisitante', 9),
-('Lucas Martins', 'lucas@requisitante.com', '101987654321', '369.258.147-00', 'Requisitante', 10);
+-- CONSULTA 1:
+-- Máquinas cadastradas, seus setores e fornecedores.
 
-SELECT * FROM tecnico
+SELECT
+    M.nome_maquina AS MAQUINA,
+    M.numero_maquina AS NUMERO,
+    M.status_maquina AS STATUS,
+    SE.funcao_setor AS SETOR,
+    F.nome_fornecedor AS FORNECEDOR
+FROM maquina AS M
+    INNER JOIN setor AS SE ON M.id_setor = SE.id_setor
+    INNER JOIN fornecedor AS F ON M.id_fornecedor = F.id_fornecedor
+ORDER BY M.nome_maquina;
 
-INSERT INTO servico (status_servico, prioridade_servico, possui_risco, descricao_serivco, data_servico, id_setor, id_requisitante, id_tecnico, id_maquina) VALUES
-('ABERTO', 'BAIXA', TRUE, 'Manutenção preventiva da máquina A', '2024-01-15 10:00:00', 1, 1, 1, 1),
-('FECHADO', 'MEDIA', FALSE, 'Reparo da máquina B', '2024-02-20 14:30:00', 2, 2, 2, 2),
-('ATRASADO', 'ALTA', TRUE, 'Substituição de peças da máquina C', '2024-03-10 09:15:00', 3, 3, 3, 3),
-('ABERTO', 'BAIXA', FALSE, 'Inspeção da máquina D', '2024-04-05 11:45:00', 4, 4, 4, 4),
-('FECHADO', 'MEDIA', TRUE, 'Manutenção corretiva da máquina E', '2024-05-12 13:20:00', 5, 5, 5, 5),
-('ATRASADO', 'ALTA', FALSE, 'Ajuste de calibragem da máquina F', '2024-06-18 15:10:00', 6, 6, 6, 6),
-('ABERTO', 'BAIXA', TRUE, 'Limpeza e lubrificação da máquina G', '2024-07-22 08:50:00', 7, 7, 7, 7),
-('FECHADO', 'MEDIA', FALSE, 'Revisão geral da máquina H', '2024-08-30 12:40:00', 8, 8, 8, 8),
-('ATRASADO', 'ALTA', TRUE, 'Substituição de componentes da máquina I', '2024-09-14 14:55:00', 9, 9, 9, 9),
-('ABERTO', 'BAIXA', FALSE, 'Teste de desempenho da máquina J', '2024-10-25 16:30:00', 10, 10, 10, 10);
 
-SELECT * FROM servico
+-- CONSULTA 2:
+-- Serviços, status, prioridades, técnicos e máquinas envolvidas.
 
+SELECT
+    S.id_servico,
+    S.descricao_serivco,
+    S.status_servico,
+    S.prioridade_servico,
+    S.data_servico,
+    R.nome_requisitante,
+    T.nome_tecnico,
+    M.nome_maquina,
+    SE.funcao_setor
+FROM servico AS S
+    INNER JOIN requisitante AS R ON S.id_requisitante = R.id_requisitante
+    INNER JOIN tecnico AS T ON S.id_tecnico = T.id_tecnico
+    INNER JOIN maquina AS M ON S.id_maquina = M.id_maquina
+    INNER JOIN setor AS SE ON S.id_setor = SE.id_setor
+WHERE
+    S.status_servico IN ('ABERTO', 'ATRASADO')
+ORDER BY S.data_servico;
+
+
+-- CONSULTA 3:
+-- Quantidade de serviços por status.
+
+SELECT
+    status_servico,
+    COUNT(*) AS quantidade_servicos
+FROM servico
+GROUP BY status_servico
+ORDER BY quantidade_servicos DESC;
+
+
+-- =========================================================
+-- 6. PARTE E - DESAFIO GERENCIAL
+-- =========================================================
+
+-- 21. Informe quantos serviços FINALIZADOS cada requisitante
+-- realizou e ordene do maior número para o menor.
+
+SELECT
+    R.nome_requisitante AS REQUISITANTE,
+    COUNT(S.id_servico) AS QTDE_SERVICOS
+FROM requisitante AS R
+    INNER JOIN servico AS S ON S.id_requisitante = R.id_requisitante
+WHERE
+    S.status_servico = 'FECHADO'
+GROUP BY
+    R.id_requisitante,
+    R.nome_requisitante
+ORDER BY QTDE_SERVICOS DESC;
+
+
+-- 22. Mostre a quantidade de máquinas cadastradas em cada setor.
+
+SELECT
+    SE.funcao_setor AS SETOR,
+    COUNT(M.id_maquina) AS QTDE_MAQUINAS
+FROM setor AS SE
+    INNER JOIN maquina AS M ON M.id_setor = SE.id_setor
+GROUP BY
+    SE.id_setor,
+    SE.funcao_setor
+ORDER BY QTDE_MAQUINAS DESC;
+
+
+-- =========================================================
+-- 7. TCL - TRANSAÇÃO COM COMMIT
+-- =========================================================
+
+START TRANSACTION;
+
+INSERT INTO servico
+(status_servico, prioridade_servico, possui_risco, descricao_serivco,
+ id_setor, id_requisitante, id_tecnico, id_maquina)
+VALUES
+('ABERTO', 'MEDIA', TRUE, 'Manutenção preventiva da máquina A',
+ 1, 1, 1, 1);
+
+-- Verificar o serviço cadastrado.
+
+SELECT *
+FROM servico
+ORDER BY id_servico DESC
+LIMIT 1;
+
+-- Confirmar a transação.
+
+COMMIT;
+
+
+-- =========================================================
+-- 8. TCL - TESTE COM ROLLBACK
+-- =========================================================
+
+START TRANSACTION;
+
+INSERT INTO servico
+(status_servico, prioridade_servico, possui_risco, descricao_serivco,
+ id_setor, id_requisitante, id_tecnico, id_maquina)
+VALUES
+('ABERTO', 'BAIXA', FALSE, 'TESTE DE CANCELAMENTO',
+ 1, 1, 1, 1);
+
+-- Cancelar a operação.
+
+ROLLBACK;
+
+-- Verificar se o registro de teste não foi salvo.
+
+SELECT *
+FROM servico
+WHERE descricao_serivco = 'TESTE DE CANCELAMENTO';
+
+
+-- =========================================================
+-- 9. INDEX - CRIAÇÃO DE ÍNDICE
+-- =========================================================
+
+CREATE INDEX idx_servico_consulta
+ON servico (
+    status_servico,
+    id_tecnico,
+    id_requisitante,
+    id_maquina
+);
+
+-- Visualizar os índices da tabela.
+
+SHOW INDEX FROM servico;
+
+
+-- =========================================================
+-- 10. EXPLAIN - ANÁLISE DE CONSULTA
+-- =========================================================
+
+EXPLAIN
+SELECT
+    S.id_servico,
+    S.status_servico,
+    T.nome_tecnico,
+    R.nome_requisitante,
+    M.nome_maquina
+FROM servico AS S
+    INNER JOIN tecnico AS T ON S.id_tecnico = T.id_tecnico
+    INNER JOIN requisitante AS R ON S.id_requisitante = R.id_requisitante
+    INNER JOIN maquina AS M ON S.id_maquina = M.id_maquina
+WHERE
+    S.status_servico = 'ABERTO';
+
+
+-- =========================================================
+-- 11. VISUALIZAÇÃO FINAL DAS TABELAS
+-- =========================================================
+
+SELECT * FROM setor;
+
+SELECT * FROM fornecedor;
+
+SELECT * FROM maquina;
+
+SELECT * FROM tecnico;
+
+SELECT * FROM requisitante;
+
+SELECT * FROM servico;
