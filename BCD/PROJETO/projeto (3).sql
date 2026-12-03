@@ -1,4 +1,4 @@
-
+-- Active: 1788519228847@@127.0.0.1@3306@devsenterprises_manutenção_industrial
 
 
 CREATE DATABASE IF NOT EXISTS Devsenterprises_Manutenção_Industrial;
@@ -230,7 +230,6 @@ DELETE FROM servico
 WHERE id_servico = 10;
 
 
-as cadastradas, seus setores e fornecedores.
 
 SELECT
     M.nome_maquina AS MAQUINA,
