@@ -4,9 +4,9 @@ const path = require('node:path');
 const caminho_arquivo = path.join(__dirname, 'maquinas.json');
 
 function salvarMaquinas(maquinas){
-    const jsonTexto = JSON.stringify(maquinas, null, 2);
+    const jsonTexto = JSON.stringify(maquinas, null, 2); // o JSON.stringify() é uma função que serve para transformar um objeto em uma string, ou seja, eu transformei a lista de máquinas em uma string para poder escrever dentro do arquivo maquinas.json.
 
-    // Gravação das imformações no disco
+    // Gravação das informações no disco
     fs.writeFileSync(caminho_arquivo, jsonTexto, 'utf-8');
     console.log("Base de dados atualizada no disco com sucesso.")
 }
