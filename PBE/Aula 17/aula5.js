@@ -1,5 +1,5 @@
-const { carregarDados } = require("./aula1");
-// const { salvarMaquinas } = require("./aula4");
+const fs = require('node:fs');
+const path = require('node:path');
 
 
 function adicionarMaquinacomValidacao (novaMaquina) {
