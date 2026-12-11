@@ -14,7 +14,7 @@ function salvarMaquinas(maquinas) {
     fs.writeFileSync(lista, JSON.stringify(maquinas, null, 2), 'utf-8');
 }
 
-// Atualizar a trava de segurança do ID
+// Ativar a trava de segurança do ID
 function AtualizarMaquina(id, dadosAtualizados) {
     const maquinas = carregarDados();
     const indice = maquinas.findIndex((m) => m.id === id);
@@ -39,7 +39,7 @@ function AtualizarMaquina(id, dadosAtualizados) {
 }
 console.log("Teste de atualizacao seguro")
 AtualizarMaquina(3, {
-    setor: "Estampagem Pesada",
-    status: "manutencao",
+    nome: "Prensa 200T chinellato",
     id: 888
 })
+
